@@ -1,57 +1,69 @@
-# `$ arena-chan-dl`
+# Are.na Archiver
 
-<p align="center">
-<a href="https://github.com/tg-z/arena-chan-dl/stargazers"><img alt="github stars" src="https://badgen.net/github/stars/tg-z/arena-chan-dl?color=cyan"></a>
-<a href="https://www.npmjs.org/package/arena-chan-dl"><img src="https://badgen.net/npm/v/arena-chan-dl?color=cyan" alt="npm version"></a>
-<a href="https://www.npmjs.org/package/arena-chan-dl"><img src="https://badgen.net/npm/dt/arena-chan-dl?color=cyan" alt="npm downloads"></a>
-</p>
+CLI for archiving and downloading [Are.na](https://www.are.na) channels, including images, media, attachments, links, and text blocks.
 
-<p align="center">
-cli tool for archiving are.na channel content with ease.
-</p>
+## Installation
 
-<p align="center">
-  <a href="#install">install</a> •
-  <a href="#usage">usage</a> •
-  <a href="#extra">credit</a><br>
-</p>
+Install globally via npm. Requires Node.js 20 or higher.
 
-## install
-
-available from the [npm](https://www.npmjs.org/) registry. requires [node.js](https://nodejs.org/en/download/) to be installed.
-
-```bash
-# install globally with npm
-npm i -g arena-chan-dl
+```sh
+npm i -g arena-archiver
 ```
 
-```bash
-# install locally with git
-git clone https://github.com/tg-z/arena-chan-dl
+## Usage
 
-# go to repo dir
-cd arena-chan-dl
-
-# install dependencies
-npm i
+```sh
+arena-archiver get <slug> [options]
 ```
 
-## usage
-```bash
-# help
-arena-chan-dl -h, --help
+Files are saved to `<cwd>/arena-archiver/<slug>/` by default. Each block is written as `<block-id>_<slugified-title>.<ext>`.
 
-# define channel-slug + output path
-arena-chan-dl get <slug> <dir>
-
-# download channel to a relative folder
-arena-chan-dl get frog ./downloads
-
-# download channel to custom directory
-arena-chan-dl get frog ~/documents/promnesia/are.na
+```sh
+# Download a channel into ./arena-archiver/channel-slug/
+arena-archiver get channel-slug
 ```
 
-![demo](doc/demo.gif)
+## Options
 
-## credit
-this is a fork of [aredotna/download-arena-channel](https://github.com/aredotna/download-arena-channel) <3
+### `--dir <path>`
+
+Override the output directory. The `<slug>` subfolder is always appended, so `--dir ~/downloads` saves into `~/downloads/<slug>/`. Defaults to `<cwd>/arena-archiver`.
+
+```sh
+# Save into ~/downloads/channel-slug/
+arena-archiver get channel-slug --dir ~/downloads
+```
+
+### `--existing <skip|overwrite>`
+
+Controls what happens when a file already exists on disk. Defaults to `skip`, which makes re-running the command cheap and incremental — useful for periodically syncing a channel without re-downloading everything. Use `overwrite` when blocks have been replaced upstream and you want the local copy to match.
+
+```sh
+# Default: leave existing files alone
+arena-archiver get channel-slug
+
+# Replace local files with the current upstream versions
+arena-archiver get channel-slug --existing overwrite
+```
+
+### `--types <list>`
+
+Comma-separated list of block classes to download. Defaults to `image,media,attachment` — the classes that produce binary files. Extend it with `link` or `text` when you want to archive a channel's full editorial content (link previews, text notes) and not just its media.
+
+Supported values: `image`, `media`, `attachment`, `link`, `text`.
+
+```sh
+# Download PDFs and other attachments only
+arena-archiver get channel-slug --types attachment
+
+# Archive everything, including text notes and link previews
+arena-archiver get channel-slug --types image,media,attachment,link,text
+```
+
+## Credits
+
+Fork of [tg-z/arena-archiver](https://github.com/tg-z/arena-archiver).
+
+## License
+
+MIT
